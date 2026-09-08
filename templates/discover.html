@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Discover Podcasts - Podcast Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Discover Podcasts</h1>
+    <p class="page-subtitle">Search the global Apple iTunes directory or add any RSS URL directly</p>
+  </div>
+</div>
+
+<!-- Manual RSS Feed Subscription Card -->
+<div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2.5rem;">
+  <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Subscribe by RSS Feed URL</h3>
+  <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Paste any valid podcast XML/RSS feed URL to import its full catalog.</p>
+  <form action="/add" method="post" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <input 
+      type="url" 
+      name="rss_url" 
+      placeholder="https://example.com/podcast/feed.xml" 
+      required 
+      style="flex: 1; min-width: 280px; padding: 0.65rem 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); outline: none;"
+    >
+    <button type="submit" class="btn btn-primary">Subscribe Feed</button>
+  </form>
+</div>
+
+<!-- Search iTunes Form -->
+<div style="margin-bottom: 2rem;">
+  <form action="/discover" method="get" style="display: flex; gap: 0.75rem; max-width: 600px;">
+    <input 
+      type="text" 
+      name="q" 
+      value="{{ q }}" 
+      placeholder="Search Apple Podcasts (e.g. Huberman Lab, Lex Fridman, NPR)..." 
+      required 
+      style="flex: 1; padding: 0.75rem 1.25rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-full); color: var(--text-main); font-size: 0.95rem; outline: none;"
+    >
+    <button type="submit" class="btn btn-primary" style="border-radius: var(--radius-full);">Search</button>
+  </form>
+</div>
+
+{% if error %}
+  <div class="flash-banner error">
+    <span>{{ error }}</span>
+  </div>
+{% endif %}
+
+<!-- Search Results Grid -->
+{% if results %}
+  <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1.25rem;">Search Results for "{{ q }}"</h2>
+  <div class="podcast-grid">
+    {% for item in results %}
+      <div class="card">
+        <div class="card-img-wrapper">
+          <img 
+            src="{{ item.image or 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'200\' fill=\'%231e293b\'%3E%3Crect width=\'200\' height=\'200\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2364748b\' font-size=\'36\'%3E🎙️%3C/text%3E%3C/svg%3E' }}" 
+            alt="{{ item.title }}" 
+            class="card-img"
+            loading="lazy"
+          >
+        </div>
+        <div class="card-title" title="{{ item.title }}">{{ item.title }}</div>
+        <span class="card-subtitle">{{ item.author }}</span>
+
+        <div style="margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+          {% if item.exists %}
+            <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; width: 100%; justify-content: center; padding: 0.5rem;">
+              ✓ Subscribed
+            </span>
+          {% elif item.feed_url %}
+            <form action="/add" method="post">
+              <input type="hidden" name="rss_url" value="{{ item.feed_url }}">
+              <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+                ➕ Add to Library
+              </button>
+            </form>
+          {% else %}
+            <button class="btn btn-secondary btn-sm" style="width: 100%; opacity: 0.5;" disabled>
+              No Feed URL
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% elif q %}
+  <div class="empty-state">
+    <div class="empty-icon">🔎</div>
+    <h2 class="empty-title">No Podcasts Found</h2>
+    <p class="empty-desc">We couldn't find any podcasts matching "{{ q }}". Try searching for different keywords or paste a direct RSS feed above.</p>
+  </div>
+{% endif %}
+{% endblock %}

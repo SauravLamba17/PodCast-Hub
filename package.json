@@ -1,0 +1,12 @@
+{
+  "name": "podcast-hub",
+  "version": "2.0.0",
+  "description": "Full-stack Async Podcast Aggregator & 3D Streaming Platform",
+  "scripts": {
+    "dev": "python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
+    "start": "python -m uvicorn app.main:app --host 0.0.0.0 --port 8000",
+    "test": "pytest -v"
+  },
+  "keywords": ["podcast", "fastapi", "threejs", "audio-streamer"],
+  "author": "Saurav Lamba"
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Podcast Hub - Aggregator & Streamer{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">🎙️</div>
+      <span>Podcast Hub</span>
+    </a>
+
+    <!-- Global Search -->
+    <form action="/search" method="get" class="search-form">
+      <span class="search-icon">🔍</span>
+      <input type="text" name="q" class="search-input" placeholder="Search episodes or podcasts..." value="{{ q or '' }}" required>
+    </form>
+
+    <!-- Navigation Links -->
+    <ul class="nav-links">
+      <li><a href="/library" class="nav-link {% if request.url.path == '/library' %}active{% endif %}">Library</a></li>
+      <li><a href="/feed" class="nav-link {% if request.url.path == '/feed' %}active{% endif %}">Feed</a></li>
+      <li><a href="/discover" class="nav-link {% if request.url.path == '/discover' %}active{% endif %}">Discover</a></li>
+      <li><a href="/random" class="nav-link" title="Pick a random episode">🎲 Random</a></li>
+    </ul>
+  </nav>
+
+  <!-- Flash Notification Banner -->
+  <main class="container">
+    {% if flash %}
+      <div class="flash-banner">
+        <span>{{ flash }}</span>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;">✕</button>
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Global Persistent Audio Player Bar -->
+  <div id="global-player" class="global-player hidden">
+    <!-- Left: Track Details -->
+    <div class="player-left">
+      <img id="player-thumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' fill='%23334155'%3E%3Crect width='52' height='52'/%3E%3C/svg%3E" alt="Artwork" class="player-thumb">
+      <div class="player-track-info">
+        <div id="player-track-title" class="player-track-title">Episode Title</div>
+        <div id="player-podcast-title" class="player-podcast-title">Podcast Name</div>
+      </div>
+    </div>
+
+    <!-- Center: Playback Controls & Scrubber -->
+    <div class="player-center">
+      <div class="player-controls">
+        <button id="player-seek-back" class="btn-ctrl" title="Rewind 15 seconds">⏪</button>
+        <button id="player-play-pause" class="btn-ctrl btn-play-pause" title="Play / Pause">
+          <span id="player-play-pause-icon">▶</span>
+        </button>
+        <button id="player-seek-forward" class="btn-ctrl" title="Forward 15 seconds">⏩</button>
+      </div>
+
+      <div class="progress-container">
+        <span id="player-current-time" class="time-label">0:00</span>
+        <input type="range" id="player-progress" class="progress-bar" value="0" min="0" max="100" step="0.1">
+        <span id="player-duration" class="time-label">0:00</span>
+      </div>
+    </div>
+
+    <!-- Right: Speed & Volume -->
+    <div class="player-right">
+      <select id="player-speed" class="speed-select" title="Playback Speed">
+        <option value="0.75">0.75x</option>
+        <option value="1.0" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2.0">2.0x</option>
+      </select>
+
+      <div class="volume-wrapper">
+        <span style="font-size: 0.9rem;">🔊</span>
+        <input type="range" id="player-volume" class="volume-slider" min="0" max="1" step="0.05" value="1">
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/player.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

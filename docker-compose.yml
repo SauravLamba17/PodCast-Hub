@@ -1,0 +1,21 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: podcast_hub
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=Podcast Hub
+      - APP_VERSION=2.0.0
+      - DEBUG=false
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/podhub.db
+    volumes:
+      - podcast_data:/app/data
+
+volumes:
+  podcast_data:

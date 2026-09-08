@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Recent Episodes Feed - Podcast Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Recent Episodes Feed</h1>
+    <p class="page-subtitle">Chronological timeline of the latest releases from all your subscribed channels</p>
+  </div>
+</div>
+
+{% if episodes %}
+  <div class="episode-list">
+    {% for ep in episodes %}
+      {% set parent_podcast = podcasts.get(ep.podcast_id) %}
+      <div class="episode-item">
+        <button 
+          class="btn-play" 
+          data-play-audio="{{ ep.audio_url }}"
+          data-episode-id="{{ ep.id }}"
+          data-episode-title="{{ ep.title }}"
+          data-podcast-title="{{ parent_podcast.title if parent_podcast else '' }}"
+          data-podcast-image="{{ parent_podcast.image_url if parent_podcast else '' }}"
+          title="Play Episode"
+        >
+          <span>▶</span>
+        </button>
+
+        <div class="episode-main">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            {% if parent_podcast %}
+              <a href="/podcast/{{ parent_podcast.id }}" class="badge badge-podcast" style="text-decoration: none;">
+                {{ parent_podcast.title }}
+              </a>
+            {% endif %}
+          </div>
+          <a href="/episode/{{ ep.id }}" class="episode-title">{{ ep.title }}</a>
+          <div class="episode-meta">
+            {% if ep.published %}
+              <span>📅 {{ ep.published|date }}</span>
+            {% endif %}
+            {% if ep.duration %}
+              <span>⏱️ {{ ep.duration }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <a href="/episode/{{ ep.id }}" class="btn btn-secondary btn-sm">Details</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination Controls -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+    <div>
+      {% if prev_page %}
+        <a href="/feed?page={{ prev_page }}" class="btn btn-secondary btn-sm">← Previous Page</a>
+      {% endif %}
+    </div>
+    <span style="color: var(--text-dim); font-size: 0.9rem;">Page {{ page }}</span>
+    <div>
+      {% if next_page %}
+        <a href="/feed?page={{ next_page }}" class="btn btn-secondary btn-sm">Next Page →</a>
+      {% endif %}
+    </div>
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🗞️</div>
+    <h2 class="empty-title">No Episodes in Feed</h2>
+    <p class="empty-desc">Subscribe to podcasts in the Discover section to start receiving continuous episode updates in your feed.</p>
+    <a href="/discover" class="btn btn-primary">Find Podcasts to Follow</a>
+  </div>
+{% endif %}
+{% endblock %}

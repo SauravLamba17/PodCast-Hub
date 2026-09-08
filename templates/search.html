@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ q }}" - Podcast Hub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Search Results</h1>
+    <p class="page-subtitle">Matching episodes for "{{ q }}" in your library</p>
+  </div>
+</div>
+
+{% if episodes %}
+  <div class="episode-list">
+    {% for ep in episodes %}
+      {% set parent_podcast = podcasts.get(ep.podcast_id) %}
+      <div class="episode-item">
+        <button 
+          class="btn-play" 
+          data-play-audio="{{ ep.audio_url }}"
+          data-episode-id="{{ ep.id }}"
+          data-episode-title="{{ ep.title }}"
+          data-podcast-title="{{ parent_podcast.title if parent_podcast else '' }}"
+          data-podcast-image="{{ parent_podcast.image_url if parent_podcast else '' }}"
+          title="Play Episode"
+        >
+          <span>▶</span>
+        </button>
+
+        <div class="episode-main">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            {% if parent_podcast %}
+              <a href="/podcast/{{ parent_podcast.id }}" class="badge badge-podcast" style="text-decoration: none;">
+                {{ parent_podcast.title }}
+              </a>
+            {% endif %}
+          </div>
+          <a href="/episode/{{ ep.id }}" class="episode-title">{{ ep.title }}</a>
+          <div class="episode-meta">
+            {% if ep.published %}
+              <span>📅 {{ ep.published|date }}</span>
+            {% endif %}
+            {% if ep.duration %}
+              <span>⏱️ {{ ep.duration }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <a href="/episode/{{ ep.id }}" class="btn btn-secondary btn-sm">Listen</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h2 class="empty-title">No Local Results for "{{ q }}"</h2>
+    <p class="empty-desc">We couldn't find this term in your saved library. Would you like to search the global iTunes database instead?</p>
+    <a href="/discover?q={{ q }}" class="btn btn-primary">Search Global iTunes Directory</a>
+  </div>
+{% endif %}
+{% endblock %}

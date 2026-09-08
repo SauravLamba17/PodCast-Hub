@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ episode.title }} - Podcast Hub{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start;">
+  
+  <!-- Main Episode Player & Info Column -->
+  <div>
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; margin-bottom: 2rem;">
+      <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.75rem;">
+        <img 
+          src="{{ podcast.image_url if podcast and podcast.image_url else 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' fill=\'%231e293b\'%3E%3Crect width=\'100\' height=\'100\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2364748b\' font-size=\'24\'%3E🎙️%3C/text%3E%3C/svg%3E' }}" 
+          alt="{{ podcast.title if podcast else '' }}" 
+          style="width: 100px; height: 100px; border-radius: var(--radius-md); object-fit: cover;"
+        >
+        <div>
+          {% if podcast %}
+            <a href="/podcast/{{ podcast.id }}" class="badge badge-podcast" style="text-decoration: none; margin-bottom: 0.5rem;">
+              {{ podcast.title }}
+            </a>
+          {% endif %}
+          <h1 style="font-size: 1.6rem; font-weight: 800; line-height: 1.3; margin-top: 0.25rem;">{{ episode.title }}</h1>
+          <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.35rem;">
+            {% if episode.published %}Published {{ episode.published|date }}{% endif %}
+            {% if episode.duration %} • Duration {{ episode.duration }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Play Button Hero Action -->
+      <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem; padding: 1.25rem; background: rgba(0,0,0,0.25); border-radius: var(--radius-md);">
+        <button 
+          class="btn-play" 
+          style="width: 54px; height: 54px; font-size: 1.4rem;"
+          data-play-audio="{{ episode.audio_url }}"
+          data-episode-id="{{ episode.id }}"
+          data-episode-title="{{ episode.title }}"
+          data-podcast-title="{{ podcast.title if podcast else '' }}"
+          data-podcast-image="{{ podcast.image_url if podcast else '' }}"
+          title="Play Episode"
+        >
+          <span>▶</span>
+        </button>
+        <div>
+          <div style="font-weight: 700; font-size: 1.05rem;">Direct Audio Stream</div>
+          <div style="font-size: 0.82rem; color: var(--text-dim);">Click play to load into persistent bottom bar with waveform scrubber</div>
+        </div>
+      </div>
+
+      <!-- Description Block -->
+      <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">Show Notes & Description</h3>
+        <div style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; word-break: break-word;">
+          {{ episode.description | safe or 'No description provided for this episode.' }}
+        </div>
+      </div>
+
+      {% if episode.link %}
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+          <a href="{{ episode.link }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+            🔗 View Official Web Page
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Sidebar: Up Next Queue -->
+  <div>
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+      <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between;">
+        <span>Up Next</span>
+        <span style="font-size: 0.8rem; color: var(--text-dim); font-weight: 400;">Recent Releases</span>
+      </h3>
+
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {% for next_ep in up_next %}
+          {% set next_pod = podcasts.get(next_ep.podcast_id) %}
+          <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem; border-radius: var(--radius-sm); background: rgba(255,255,255,0.03);">
+            <button 
+              class="btn-play" 
+              style="width: 34px; height: 34px; font-size: 0.85rem;"
+              data-play-audio="{{ next_ep.audio_url }}"
+              data-episode-id="{{ next_ep.id }}"
+              data-episode-title="{{ next_ep.title }}"
+              data-podcast-title="{{ next_pod.title if next_pod else '' }}"
+              data-podcast-image="{{ next_pod.image_url if next_pod else '' }}"
+              title="Play"
+            >
+              <span>▶</span>
+            </button>
+            <div style="min-width: 0; flex: 1;">
+              <a href="/episode/{{ next_ep.id }}" style="font-size: 0.85rem; font-weight: 600; color: var(--text-main); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ next_ep.title }}
+              </a>
+              <span style="font-size: 0.75rem; color: var(--text-dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ next_pod.title if next_pod else 'Podcast' }}
+              </span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

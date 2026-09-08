@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ podcast.title }} - Podcast Hub{% endblock %}
+
+{% block content %}
+<div class="podcast-hero">
+  <img 
+    src="{{ podcast.image_url or 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'200\' fill=\'%231e293b\'%3E%3Crect width=\'200\' height=\'200\'/%3E%3C/svg%3E' }}" 
+    alt="{{ podcast.title }}" 
+    class="hero-artwork"
+  >
+  <div class="hero-info">
+    <span class="badge badge-podcast" style="width: fit-content; margin-bottom: 0.5rem;">PODCAST CHANNEL</span>
+    <h1 class="hero-title">{{ podcast.title }}</h1>
+    <p class="hero-desc">{{ podcast.description or 'No description provided.' }}</p>
+    
+    <div class="hero-actions">
+      <a href="/podcast/{{ podcast.id }}/refresh" class="btn btn-secondary btn-sm">🔄 Refresh Feed</a>
+      {% if podcast.link %}
+        <a href="{{ podcast.link }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🌐 Website</a>
+      {% endif %}
+      <form action="/podcast/{{ podcast.id }}/delete" method="post" onsubmit="return confirm('Are you sure you want to remove this podcast from your library?');">
+        <button type="submit" class="btn btn-danger btn-sm">🗑️ Unsubscribe</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="page-header">
+  <div>
+    <h2 style="font-size: 1.35rem; font-weight: 700;">Episodes ({{ episodes|length }})</h2>
+  </div>
+</div>
+
+{% if episodes %}
+  <div class="episode-list">
+    {% for ep in episodes %}
+      <div class="episode-item">
+        <button 
+          class="btn-play" 
+          data-play-audio="{{ ep.audio_url }}"
+          data-episode-id="{{ ep.id }}"
+          data-episode-title="{{ ep.title }}"
+          data-podcast-title="{{ podcast.title }}"
+          data-podcast-image="{{ podcast.image_url }}"
+          title="Play Episode"
+        >
+          <span>▶</span>
+        </button>
+
+        <div class="episode-main">
+          <a href="/episode/{{ ep.id }}" class="episode-title">{{ ep.title }}</a>
+          <div class="episode-meta">
+            {% if ep.published %}
+              <span>📅 {{ ep.published|date }}</span>
+            {% endif %}
+            {% if ep.duration %}
+              <span>⏱️ {{ ep.duration }}</span>
+            {% endif %}
+            {% if ep.link %}
+              <a href="{{ ep.link }}" target="_blank" rel="noopener noreferrer" style="color: var(--text-dim); text-decoration: none;">🔗 Episode Link</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <a href="/episode/{{ ep.id }}" class="btn btn-secondary btn-sm">Listen / Details</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📻</div>
+    <h2 class="empty-title">No Episodes Ingested Yet</h2>
+    <p class="empty-desc">Click Refresh Feed above to parse and download episode listings from the RSS source.</p>
+  </div>
+{% endif %}
+{% endblock %}
